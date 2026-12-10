@@ -118,62 +118,68 @@ flowchart LR
 
 ---
 
+
 ## 🗂️ Project Structure
 
-```
-notification-system/
+```text
+Event-Driven-Notification-System/
+│
+├── src/
+│   └── main/
+│       ├── java/
+│       │   └── com/atharva/notification_system/
+│       │       ├── NotificationSystemApplication.java
+│       │       │
+│       │       ├── Config/
+│       │       │   ├── KafkaTopicConfig.java
+│       │       │   └── RedisConfig.java
+│       │       │
+│       │       ├── Controller/
+│       │       │   └── NotificationController.java
+│       │       │
+│       │       ├── Service/
+│       │       │   ├── NotificationService.java
+│       │       │   ├── OutBoxPublisherService.java
+│       │       │   ├── EmailService.java
+│       │       │   ├── DeduplicationService.java
+│       │       │   └── DeliveryLogService.java
+│       │       │
+│       │       ├── Consumer/
+│       │       │   └── EmailConsumer.java
+│       │       │
+│       │       ├── Entity/
+│       │       │   ├── Notification.java
+│       │       │   ├── Outbox.java
+│       │       │   ├── ProcessedEvent.java
+│       │       │   └── DeliveryLog.java
+│       │       │
+│       │       ├── Repository/
+│       │       │   ├── NotificationRepository.java
+│       │       │   ├── OutboxRepository.java
+│       │       │   ├── ProcessedEventRepository.java
+│       │       │   └── DeliveryLogRepository.java
+│       │       │
+│       │       ├── DTO/
+│       │       │   ├── SendNotificationRequest.java
+│       │       │   ├── SendNotificationResponse.java
+│       │       │   ├── SendNotificationDetails.java
+│       │       │   └── DeliveryLogsResponse.java
+│       │       │
+│       │       ├── Enums/
+│       │       │   ├── Status.java
+│       │       │   └── TemplateType.java
+│       │       │
+│       │       └── Exceptions/
+│       │           ├── NotificationException.java
+│       │           ├── SendMailException.java
+│       │           └── GlobalExceptionHandler.java
+│       │
+│       └── resources/
+│
 ├── docker-compose.yml
-└── notification-system/
-    ├── pom.xml
-    └── src/main/java/com/atharva/notification_system/
-        ├── NotificationSystemApplication.java
-        │
-        ├── Config/
-        │   ├── KafkaTopicConfig.java      # NewTopic bean, String producer, byte[] producer for DLT retry
-        │   └── RedisConfig.java           # RedisTemplate<String,String> bean
-        │
-        ├── Controller/
-        │   └── NotificationController.java
-        │       ├── POST   /api/v1/notifications                    → sendNotification()
-        │       ├── GET    /api/v1/notifications/{id}               → sendNotificationDetails()
-        │       └── GET    /api/v1/notifications/{id}/delivery-logs → sendDeliveryLogs()
-        │
-        ├── Service/
-        │   ├── NotificationService.java       # sendNotification(), sendNotificationDetails()
-        │   ├── OutBoxPublisherService.java    # publishNotifications() — @Scheduled poller
-        │   ├── EmailService.java              # sendEmail() — wraps JavaMailSender
-        │   ├── DeduplicationService.java      # isProcessed(), markProcessed() — Redis + DB
-        │   └── DeliveryLogService.java        # sendDeliveryLogs() — maps DeliveryLog → DTO
-        │
-        ├── Consumer/
-        │   └── EmailConsumer.java             # listen() + dltHandler()
-        │
-        ├── Entity/
-        │   ├── Notification.java              # Root entity (status, attempts, lastError, timestamps)
-        │   ├── Outbox.java                    # Outbox row (payload TEXT, published flag)
-        │   ├── ProcessedEvent.java            # Consumer dedup — unique eventKey per notificationId
-        │   └── DeliveryLog.java               # Per-attempt audit (statusCode, providerResponse, errorMessage)
-        │
-        ├── Repository/
-        │   ├── NotificationRepository.java    # updateStatusAndSentAt, updateStatusAndFailedAt, updateStatus, incrementAttempts
-        │   ├── OutboxRepository.java          # findAllByPublishedFalse()
-        │   ├── ProcessedEventRepository.java  # existsByEventKey()
-        │   └── DeliveryLogRepository.java     # findAllByNotificationId()
-        │
-        ├── DTO/
-        │   ├── SendNotificationRequest.java   # userId, email, templateType, subject, variables, externalRequestId
-        │   ├── SendNotificationResponse.java  # notificationId, status, message, acceptedAt
-        │   ├── SendNotificationDetails.java   # id, externalRequestId, status, attempts, lastError, timestamps
-        │   └── DeliveryLogsResponse.java      # attemptNo, status, statusCode, errorMessage, providerResponse, attemptedAt
-        │
-        ├── Enums/
-        │   ├── Status.java        # PENDING, QUEUED, SENT, FAILED, DLT
-        │   └── TemplateType.java  # ORDER_CONFIRMATION, SIGNUP, PASSWORD_RESET
-        │
-        └── Exceptions/
-            ├── NotificationException.java     # Custom domain exception
-            ├── SendMailException.java         # Thrown by EmailService on MailSendException
-            └── GlobalExceptionHandler.java    # (to be completed as @RestControllerAdvice)
+├── pom.xml
+├── README.md
+└── .gitignore
 ```
 
 ---
